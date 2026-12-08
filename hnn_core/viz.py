@@ -1706,7 +1706,7 @@ def plot_psd(
         freqs, Pxx = periodogram(data, sfreq, window="hamming", nfft=len(data))
         trial_power.append(Pxx)
 
-    ax.plot(freqs, np.mean(np.array(Pxx, ndmin=2), axis=0), color=color, label=label)
+    ax.plot(freqs, np.mean(trial_power, axis=0), color=color, label=label)
     if label:
         ax.legend()
     if fmax is not None:

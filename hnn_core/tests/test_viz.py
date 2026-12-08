@@ -111,6 +111,27 @@ class TestDipoleViz:
             dpl_sfreq.sfreq /= 10
             plot_psd([dpls[0], dpl_sfreq])
 
+    def test_psd_multiple_dipoles_averaged(self):
+        """Test that the PSD of multiple dipoles is the average over trials."""
+        times = np.arange(0.0, 1000.0, 0.5)
+        dpl_10hz = Dipole(times, np.sin(2 * np.pi * 10.0 * times / 1000.0))
+        dpl_40hz = Dipole(times, np.sin(2 * np.pi * 40.0 * times / 1000.0))
+
+        def _plotted_psd(dpl):
+            _, ax = plt.subplots()
+            plot_psd(dpl, ax=ax, show=False)
+            return ax.lines[0].get_data()
+
+        _, psd_10hz = _plotted_psd(dpl_10hz)
+        _, psd_40hz = _plotted_psd(dpl_40hz)
+        freqs, psd_avg = _plotted_psd([dpl_10hz, dpl_40hz])
+
+        assert_allclose(psd_avg, (psd_10hz + psd_40hz) / 2)
+        # both trials contribute a peak
+        peak_freqs = freqs[psd_avg > 0.5 * psd_avg.max()]
+        assert_allclose(peak_freqs, [10.0, 40.0], atol=0.1)
+        plt.close("all")
+
     def test_plot_drive_arrows(self, fix_use_cached_sims):
         net, dpls, net_customizations, _ = fix_use_cached_sims
         # The cached simulation's only evoked drive is the proximal "evprox1"
